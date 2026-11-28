@@ -42,8 +42,20 @@ try {
   if (!env.ALMACEN_DIR) ojo('ALMACEN_DIR no definida: se usa «storage/evidencias» dentro del proyecto. En producción apunta a un disco con respaldo.');
 } catch (e) { mal(`No se puede escribir en ${ALMACEN}: ${e.message}`); }
 
-console.log('Correo (SMTP)');
-if (!env.SMTP_HOST) ojo('SMTP_HOST vacío: los códigos y recordatorios solo se imprimen en la terminal (no sirve en producción)');
+console.log('Correo');
+if (env.BREVO_API_KEY) {
+  try {
+    const r = await fetch('https://api.brevo.com/v3/account', { headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`Brevo respondió ${r.status} (¿clave API incorrecta?)`);
+    ok('API de Brevo: la clave es válida');
+    if (env.SMTP_PROBAR_A) {
+      const m = /<([^>]+)>/.exec(env.SMTP_FROM || ''); const de = m ? m[1] : env.SMTP_FROM;
+      const e = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ sender: { email: de }, to: [{ email: env.SMTP_PROBAR_A }], subject: 'Prueba del sistema de acciones correctivas', textContent: 'Si lees esto, el correo funciona.' }), signal: AbortSignal.timeout(15000) });
+      if (!e.ok) throw new Error(`Brevo respondió ${e.status}: ${(await e.text()).slice(0, 200)} ${e.status === 403 ? '(la clave API no tiene permiso para enviar correos: créala con acceso «Completo» o con el permiso transactional.email)' : '(¿remitente SMTP_FROM sin verificar?)'}`);
+      ok(`Correo de prueba enviado a ${env.SMTP_PROBAR_A}`);
+    }
+  } catch (e) { mal(`Brevo API: ${e.message}`); }
+} else if (!env.SMTP_HOST) ojo('Sin BREVO_API_KEY ni SMTP_HOST: los códigos y recordatorios solo se imprimen en la terminal (no sirve en producción)');
 else {
   try {
     const nm = await import('nodemailer');

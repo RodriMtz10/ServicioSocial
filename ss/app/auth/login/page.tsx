@@ -15,7 +15,7 @@ const campo = 'w-full px-3 py-3 sm:py-2.5 text-sm border rounded-lg focus:ring-2
 const etiqueta = 'block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1';
 const boton = 'w-full py-3 px-4 bg-[#0F3470] hover:bg-[#0A2552] disabled:opacity-60 text-white font-semibold rounded-lg text-sm shadow transition-colors cursor-pointer';
 
-interface InfoRegistro { abierto: boolean; dominios: string[] }
+interface InfoRegistro { abierto: boolean; correo?: boolean; dominios: string[] }
 const ESPERA_REENVIO = 60;
 
 function Acceso() {
@@ -99,7 +99,7 @@ function Acceso() {
     } finally { setCargando(false); }
   };
 
-  const registroPosible = info?.abierto === true;
+  const registroPosible = info?.abierto === true && info.correo !== false; // sin servicio de correo no hay forma de enviar el código
   const cambiar = (m: 'login' | 'registro' | 'recuperar') => { setModo(m); setPaso(1); setError(''); setErrores({}); setAviso(''); };
   const borde = (k: string) => (errores[k] ? 'border-red-400 bg-red-50/40' : 'border-gray-300');
   const Err = ({ k }: { k: string }) => (errores[k] ? <p className="text-[11px] font-semibold text-red-600 mt-1">{errores[k]}</p> : null);
@@ -229,6 +229,9 @@ function Acceso() {
 
           {modo === 'recuperar' && (
             <p className="mt-6 text-center text-xs text-gray-500">¿Ya la recordaste? <button type="button" onClick={() => cambiar('login')} className="font-bold text-[#0F3470] hover:underline cursor-pointer">Volver a iniciar sesión</button></p>
+          )}
+          {info?.abierto === true && info.correo === false && modo === 'login' && (
+            <p className="mt-6 text-center text-xs text-gray-500">¿Aún no tienes cuenta? Pide a un administrador del SGI que te dé de alta.</p>
           )}
           {registroPosible && modo !== 'recuperar' && (
             <p className="mt-6 text-center text-xs text-gray-500">

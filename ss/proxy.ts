@@ -16,8 +16,13 @@ export async function proxy(req: NextRequest) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
       const sitio = req.headers.get('sec-fetch-site');
       const origen = req.headers.get('origin');
-      const mismoOrigen = origen ? origen === req.nextUrl.origin || origen === `${req.headers.get('x-forwarded-proto') ?? req.nextUrl.protocol.replace(':', '')}://${req.headers.get('host')}` : true;
+      // El origen es válido si su host es el mismo al que el navegador se conectó (cabecera Host); se ignora el esquema
+      // porque detrás de un proxy HTTPS el servidor puede ver «http» aunque el navegador use «https».
+      const host = req.headers.get('host');
+      let mismoOrigen = true;
+      if (origen) { try { mismoOrigen = origen === req.nextUrl.origin || new URL(origen).host === host; } catch { mismoOrigen = false; } }
       if ((sitio && sitio !== 'same-origin' && sitio !== 'none') || !mismoOrigen) {
+        console.warn('[csrf] petición rechazada:', { metodo: req.method, ruta: pathname, origin: origen, host, 'sec-fetch-site': sitio });
         return NextResponse.json({ error: 'Origen no permitido' }, { status: 403 });
       }
     }

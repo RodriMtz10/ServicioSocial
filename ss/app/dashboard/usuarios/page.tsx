@@ -147,10 +147,10 @@ function Panel() {
 
   const chip = 'accion flex items-center gap-1 px-2 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer';
   const acciones = (u: Usuario) => (
-    <div className="flex flex-wrap md:flex-nowrap items-center gap-1.5 md:justify-end">
+    <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-1.5 xl:justify-end">
       <button onClick={() => setModal({ tipo: 'editar', u })} title="Editar datos, rol o acceso" className={`${chip} border-gray-200 text-[#0F3470] hover:bg-blue-50`}><Pencil size={13} /> Editar</button>
       {u.id !== yo?.id && <button onClick={() => alternar(u)} className={`${chip} border-gray-200 text-gray-600 hover:bg-gray-50`}>{u.activo ? 'Desactivar' : 'Activar'}</button>}
-      {u.id !== yo?.id && <button onClick={() => setModal({ tipo: 'eliminar', u })} title="Eliminar usuario" aria-label={`Eliminar a ${u.nombre}`} className={`${chip} border-red-200 text-red-600 hover:bg-red-50 md:ml-2`}><Trash2 size={13} /></button>}
+      {u.id !== yo?.id && <button onClick={() => setModal({ tipo: 'eliminar', u })} title="Eliminar usuario" aria-label={`Eliminar a ${u.nombre}`} className={`${chip} border-red-200 text-red-600 hover:bg-red-50 2xl:ml-2`}><Trash2 size={13} /></button>}
     </div>
   );
 
@@ -177,7 +177,7 @@ function Panel() {
         ) : (
           <>
             {/* Celular: tarjetas */}
-            <ul className="anim-stagger md:hidden divide-y divide-gray-100">
+            <ul className="anim-stagger xl:hidden divide-y divide-gray-100">
               {filtrada.map((u) => (
                 <li key={u.id} className={`p-4 space-y-2 ${u.activo ? '' : 'opacity-60'}`}>
                   <div className="flex items-start gap-3">
@@ -194,7 +194,7 @@ function Panel() {
               ))}
             </ul>
             {/* Escritorio: tabla */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-xs">
                 <thead><tr className="bg-slate-50/70 text-left text-[10px] uppercase tracking-wider text-gray-400"><th className="px-4 py-3">Usuario</th><th className="px-4 py-3">Correo</th><th className="px-4 py-3">Departamento</th><th className="px-4 py-3">Rol</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3" /></tr></thead>
                 <tbody className="anim-stagger divide-y divide-gray-50">
@@ -205,7 +205,7 @@ function Panel() {
                       <td className="px-4 py-3 text-gray-600">{u.departamento}</td>
                       <td className="px-4 py-3"><Badge tono={u.rol === 'admin' ? 'violet' : 'blue'}>{u.rol === 'admin' ? 'Administrador SGI' : 'Docente'}</Badge></td>
                       <td className="px-4 py-3"><Badge tono={u.activo ? 'green' : 'gray'}>{u.activo ? 'Activo' : 'Desactivado'}</Badge></td>
-                      <td className="px-4 py-3">{acciones(u)}</td>
+                      <td className="px-4 py-3 xl:min-w-[210px] 2xl:min-w-0">{acciones(u)}</td>
                     </tr>
                   ))}
                 </tbody>

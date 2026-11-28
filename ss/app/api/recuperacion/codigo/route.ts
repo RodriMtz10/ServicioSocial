@@ -21,7 +21,10 @@ export const POST = (req: Request) => manejar(async () => {
     const codigo = generarCodigo();
     await prisma.verificacionCorreo.deleteMany({ where: { OR: [{ correo, proposito: 'recuperacion' }, { expira: { lt: new Date() } }] } });
     await prisma.verificacionCorreo.create({ data: { correo, proposito: 'recuperacion', codigoHash: hashCodigo(correo, codigo), expira: new Date(Date.now() + MINUTOS_CODIGO * 60_000) } });
-    await enviarCodigo(correo, codigo, 'recuperacion');
+    try { await enviarCodigo(correo, codigo, 'recuperacion'); } catch (e) {
+      await prisma.verificacionCorreo.deleteMany({ where: { correo, proposito: 'recuperacion' } }); // no dejar un código que nadie recibió
+      throw e;
+    }
   } else if (process.env.NODE_ENV !== 'production') {
     console.log(`\n[correo · modo desarrollo] NO se envió código de recuperación a ${correo}: ${u ? 'la cuenta está desactivada' : 'no existe una cuenta con ese correo'}.\n`);
   }

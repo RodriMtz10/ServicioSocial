@@ -34,7 +34,10 @@ export const POST = (req: Request) => manejar(async () => {
     const codigo = generarCodigo();
     await prisma.verificacionCorreo.deleteMany({ where: { OR: [{ correo, proposito: 'registro' }, { expira: { lt: new Date() } }] } });
     await prisma.verificacionCorreo.create({ data: { correo, proposito: 'registro', codigoHash: hashCodigo(correo, codigo), expira: new Date(Date.now() + MINUTOS_CODIGO * 60_000) } });
-    await enviarCodigo(correo, codigo, 'registro');
+    try { await enviarCodigo(correo, codigo, 'registro'); } catch (e) {
+      await prisma.verificacionCorreo.deleteMany({ where: { correo, proposito: 'registro' } }); // no dejar un código que nadie recibió
+      throw e;
+    }
   }
   return json({ ok: true, minutos: MINUTOS_CODIGO });
 });

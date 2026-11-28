@@ -4,6 +4,7 @@ import { ErrorHttp, esDuplicado, json, leerJson, manejar } from '@/lib/server/ht
 import { ipDe, limitar } from '@/lib/server/limite';
 import { codigoCoincide, MAX_INTENTOS_CODIGO } from '@/lib/server/verificacion';
 import { hashPassword } from '@/lib/security';
+import { correoConfigurado } from '@/lib/server/correo';
 import { auditar } from '@/lib/server/auditoria';
 import { registroSchema } from '@/lib/validacion';
 
@@ -24,7 +25,7 @@ const ERROR_CODIGO = 'El código es incorrecto o ya venció. Revisa tu correo o 
 export const GET = (req: Request) => manejar(async () => {
   limitar(`reg-get:${ipDe(req.headers)}`, 120, 15 * 60_000);
   return json({
-    abierto: abierto(), dominios: dominios(),
+    abierto: abierto(), correo: correoConfigurado(), dominios: dominios(),
     departamentos: { academicos: DEPARTAMENTOS_ACADEMICOS, administrativos: DEPARTAMENTOS_ADMINISTRATIVOS },
     puestos: PUESTOS,
   });

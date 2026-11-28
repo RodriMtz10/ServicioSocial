@@ -210,11 +210,7 @@ Se copian de `.env.example` a `.env`. **Nunca subas `.env` a git.**
 
 ## Despliegue en producción
 
-1. Configura `.env` con un `NEXTAUTH_SECRET` propio, `NEXTAUTH_URL` real y **SMTP**.
-2. Apunta `ALMACEN_DIR` y `RESPALDOS_DIR` a discos con respaldo.
-3. `npm ci && npm run db:desplegar && npm run build && npm start`.
-4. Ejecuta `npm run verificar` y programa `npm run recordatorios` y `npm run respaldo` (una vez al día).
-5. Sirve la aplicación detrás de HTTPS.
+Hay un `Dockerfile` y `ss/docker-compose.prod.yml`. La guía completa (correo SMTP para el código de registro, HTTPS, cron, respaldos y lista de verificación) está en **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Para hacerlo **gratis** (Oracle Cloud + DuckDNS + Brevo) sigue **[docs/DESPLIEGUE-GRATIS.md](docs/DESPLIEGUE-GRATIS.md)**.
 
 ## Limitaciones conocidas
 
