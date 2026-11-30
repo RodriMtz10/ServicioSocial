@@ -7,12 +7,12 @@ export const RAIZ = process.cwd();
 export const ALMACEN = path.resolve(process.env.ALMACEN_DIR || path.join(RAIZ, 'storage', 'evidencias'));
 export const RESPALDOS = path.resolve(process.env.RESPALDOS_DIR || path.join(RAIZ, 'respaldos'));
 
-/** DATABASE_URL → partes. Se quita «?schema=...» porque las herramientas de PostgreSQL (libpq) no lo aceptan. */
+/** DATABASE_URL → partes. Se quita solo «?schema=...» (se conserva sslmode) porque las herramientas de PostgreSQL (libpq) no lo aceptan. */
 export function datosBd() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('Falta DATABASE_URL en .env');
   const u = new URL(url);
-  const limpia = new URL(url); limpia.search = '';
+  const limpia = new URL(url); limpia.searchParams.delete('schema'); // conserva sslmode, channel_binding, etc.
   return { host: u.hostname, puerto: u.port || '5432', usuario: decodeURIComponent(u.username), clave: decodeURIComponent(u.password), base: u.pathname.slice(1), urlLimpia: limpia.toString() };
 }
 

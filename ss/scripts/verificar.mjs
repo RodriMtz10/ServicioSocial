@@ -22,7 +22,7 @@ env.NEXTAUTH_URL ? ok(`NEXTAUTH_URL = ${env.NEXTAUTH_URL}`) : mal('Falta NEXTAUT
 console.log('Base de datos');
 try {
   const { default: pg } = await import('pg');
-  const u = new URL(env.DATABASE_URL); u.search = '';
+  const u = new URL(env.DATABASE_URL); u.searchParams.delete('schema'); // conserva sslmode (Neon lo exige)
   const c = new pg.Client({ connectionString: u.toString() });
   await c.connect();
   ok('Conexión a PostgreSQL');
