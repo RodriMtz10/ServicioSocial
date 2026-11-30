@@ -210,7 +210,7 @@ Se copian de `.env.example` a `.env`. **Nunca subas `.env` a git.**
 
 ## Despliegue en producción
 
-Hay un `Dockerfile` y `ss/docker-compose.prod.yml`. La guía completa (correo SMTP para el código de registro, HTTPS, cron, respaldos y lista de verificación) está en **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Para hacerlo **gratis** (Oracle Cloud + DuckDNS + Brevo) sigue **[docs/DESPLIEGUE-GRATIS.md](docs/DESPLIEGUE-GRATIS.md)**.
+Hay un `Dockerfile` y `ss/docker-compose.prod.yml`. La guía completa (correo SMTP para el código de registro, HTTPS, cron, respaldos y lista de verificación) está en **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Para hacerlo **gratis** (Oracle Cloud + DuckDNS + Brevo) sigue **[docs/DESPLIEGUE-GRATIS.md](docs/DESPLIEGUE-GRATIS.md)**. Sin tarjeta ni datos personales (demostración): **[docs/DESPLIEGUE-RENDER.md](docs/DESPLIEGUE-RENDER.md)** (Render + Neon).
 
 ## Limitaciones conocidas
 

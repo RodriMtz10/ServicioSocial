@@ -34,7 +34,8 @@ try {
 } catch (e) { mal(`PostgreSQL: ${e.message}`); }
 
 console.log('Almacén de evidencias');
-try {
+if (env.ALMACEN_TIPO === 'db') ok('ALMACEN_TIPO=db: evidencias y fotos se guardan dentro de PostgreSQL (tabla «archivos»)');
+else try {
   mkdirSync(ALMACEN, { recursive: true });
   const prueba = path.join(ALMACEN, `.prueba-${process.pid}`);
   writeFileSync(prueba, 'ok'); rmSync(prueba);

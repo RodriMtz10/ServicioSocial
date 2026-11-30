@@ -1,0 +1,28 @@
+# Blueprint de Render (plan gratis). La base de datos va en Neon (gratis, sin tarjeta): copia su cadena de conexión en DATABASE_URL.
+# Guía paso a paso: docs/DESPLIEGUE-RENDER.md
+services:
+  - type: web
+    name: acciones-correctivas-itm
+    runtime: docker
+    plan: free
+    dockerfilePath: ./ss/Dockerfile
+    dockerContext: ./ss
+    healthCheckPath: /api/salud
+    autoDeploy: true
+    envVars:
+      - key: ALMACEN_TIPO
+        value: db
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: REGISTRO_DOMINIOS
+        value: morelia.tecnm.mx
+      - key: DATABASE_URL
+        sync: false
+      - key: NEXTAUTH_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SMTP_FROM
+        sync: false

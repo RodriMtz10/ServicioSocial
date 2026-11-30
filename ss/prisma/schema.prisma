@@ -148,7 +148,7 @@ model AccionPlan {
   @@map("acciones_plan")
 }
 
-/// Archivo de evidencia. El contenido vive en disco (carpeta ALMACEN_DIR) con un nombre aleatorio (`clave`);
+/// Archivo de evidencia. El contenido vive en disco (ALMACEN_DIR) o en la tabla `archivos` (ALMACEN_TIPO=db), con un nombre aleatorio (`clave`);
 /// aquí solo se guardan sus datos. Los registros anteriores a la subida real no tienen `clave` (solo nombre y tamaño).
 model Evidencia {
   id            String      @id @default(cuid())
@@ -230,4 +230,14 @@ model VerificacionCorreo {
 
   @@index([correo, proposito])
   @@map("verificaciones_correo")
+}
+
+/// Contenido de archivos (evidencias y fotos) cuando ALMACEN_TIPO=db. Sirve en hosting sin disco persistente (p. ej. Render gratis).
+/// `clave` es la misma clave aleatoria que usan `evidencias.clave` y `usuarios.fotoClave`.
+model Archivo {
+  clave   String   @id
+  datos   Bytes
+  creada  DateTime @default(now())
+
+  @@map("archivos")
 }
