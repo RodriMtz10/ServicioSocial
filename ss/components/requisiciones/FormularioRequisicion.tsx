@@ -256,6 +256,7 @@ export default function FormularioRequisicion({ id }: { id?: string }) {
           </div>
           <Campo id="causaRaiz" label="Causa raíz identificada" num={6} error={errores.causaRaiz}>
             <textarea rows={3} value={v.causaRaiz} onChange={(e) => set('causaRaiz', e.target.value)} placeholder="¿Cuál es la causa de fondo que originó la no conformidad?" className={inputCls(errores.causaRaiz)} />
+            <p className="text-[11px] text-gray-400 mt-1">Opcional: una vez guardada la requisición, podrás adjuntar archivos que respalden la causa raíz desde su detalle.</p>
           </Campo>
           <Campo id="accionRealizar" label="Acción correctiva o corrección a realizar" num={7} error={errores.accionRealizar}>
             <textarea rows={3} value={v.accionRealizar} onChange={(e) => set('accionRealizar', e.target.value)} className={inputCls(errores.accionRealizar)} />

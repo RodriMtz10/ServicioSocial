@@ -157,6 +157,8 @@ model Evidencia {
   /// Acción del plan a la que pertenece (vacío = evidencia general de la requisición).
   accionId      String?
   accion        AccionPlan? @relation(fields: [accionId], references: [id], onDelete: SetNull)
+  /// true = evidencia (opcional) de la causa raíz identificada; no pertenece a ninguna acción del plan.
+  causaRaiz     Boolean     @default(false)
   nombre        String
   tamano        String
   clave         String?     @unique

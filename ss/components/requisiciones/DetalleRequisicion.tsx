@@ -109,7 +109,11 @@ export default function DetalleRequisicion({ id }: { id: string }) {
   };
   const opcionesEstado = esDueno ? OPCIONES_ESTADO[r.estado] ?? [] : [];
   const abrirEstado = (a: 'en_proceso' | 'verificacion') => { setNuevoEstado(a); setNotaEstado(''); setModal('estado'); };
-  const puedeAdjuntar = (esDueno && r.estado === 'en_proceso') || (esAdmin && r.estado !== 'cerrada');
+  const puedeAdjuntar = (esDueno && r.estado === 'en_proceso') || esAdmin; // el administrador adjunta aun con la requisición cerrada
+  const puedeQuitarEv = puedeAdjuntar && r.estado !== 'cerrada'; // pero nadie quita evidencias de una requisición cerrada
+  // Evidencia (opcional) de la causa raíz: el solicitante también puede adjuntarla mientras redacta o corrige la solicitud.
+  const puedeAdjuntarCausa = (esDueno && ['borrador', 'devuelta', 'en_proceso'].includes(r.estado)) || esAdmin;
+  const puedeQuitarCausa = puedeAdjuntarCausa && r.estado !== 'cerrada';
   const puedeAgregarAccion = esDueno && r.estado === 'en_proceso';
 
   const errNueva: Record<string, string> = {};
@@ -128,18 +132,19 @@ export default function DetalleRequisicion({ id }: { id: string }) {
     if (ok) setModal(null);
   };
 
-  const subir = (accionId?: string) => async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const subir = (accionId?: string, causaRaiz = false) => async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
     const problema = await problemaArchivo(f);
     if (problema) { avisos.error(problema); return; }
-    setSubiendo(accionId ?? 'general');
-    await subirEvidencia(r.id, f, accionId);
+    setSubiendo(causaRaiz ? 'causa' : accionId ?? 'general');
+    await subirEvidencia(r.id, f, accionId, causaRaiz);
     setSubiendo(null);
   };
   const evDe = (accionId: string) => r.evidencias.filter((e) => e.accionId === accionId);
-  const evGenerales = r.evidencias.filter((e) => !e.accionId || !r.planAccion.some((p) => p.id === e.accionId));
+  const evCausa = r.evidencias.filter((e) => e.causaRaiz);
+  const evGenerales = r.evidencias.filter((e) => !e.causaRaiz && (!e.accionId || !r.planAccion.some((p) => p.id === e.accionId)));
 
   return (
     <div className="max-w-5xl mx-auto space-y-5 font-sans pb-12">
@@ -225,6 +230,23 @@ export default function DetalleRequisicion({ id }: { id: string }) {
               <Dato k="Causa raíz" v={r.causaRaiz} ancho />
               <Dato k="Acción correctiva o corrección" v={r.accionRealizar} ancho />
             </dl>
+            {(evCausa.length > 0 || puedeAdjuntarCausa) && (
+              <div className="mt-4 pt-4 border-t border-dashed border-gray-200">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Evidencia de la causa raíz <span className="normal-case tracking-normal font-semibold">(opcional)</span></p>
+                <div className="grid sm:grid-cols-2 gap-2 mt-2">
+                  {evCausa.map((ev) => <ArchivoItem key={ev.id} ev={ev} puedeQuitar={puedeQuitarCausa} onQuitar={() => quitarEvidencia(r.id, ev.id)} />)}
+                </div>
+                {evCausa.length === 0 && <p className="text-xs text-gray-400 mt-2">Sin archivos. Puedes adjuntar fotos, reportes o gráficas que respalden la causa raíz.</p>}
+                {puedeAdjuntarCausa && (
+                  <>
+                    <label className={`inline-flex items-center gap-1 mt-3 text-xs font-bold text-[#0F3470] bg-amber-400/20 hover:bg-amber-400/30 px-3 py-1.5 rounded-lg border border-amber-300 cursor-pointer ${subiendo === 'causa' ? 'opacity-60 pointer-events-none' : ''}`}>
+                      <Paperclip size={13} /> {subiendo === 'causa' ? 'Subiendo…' : 'Adjuntar evidencia de la causa raíz'}<input type="file" accept={ACCEPT} onChange={subir(undefined, true)} className="sr-only" aria-label="Adjuntar evidencia de la causa raíz" />
+                    </label>
+                    <p className="text-[11px] text-gray-400 mt-2">{TEXTO_FORMATOS}</p>
+                  </>
+                )}
+              </div>
+            )}
           </Bloque>
 
           <Bloque n={3} titulo="Plan de acción" meta={r.planAccion.length ? `${hechas}/${r.planAccion.length} completadas` : undefined}>
@@ -243,7 +265,7 @@ export default function DetalleRequisicion({ id }: { id: string }) {
                           <td className="px-3 py-2.5 min-w-[200px]">
                             <span className={p.completado ? 'line-through' : ''}>{p.accion}</span>
                             <div className="space-y-1.5 mt-2 no-underline font-normal" style={{ textDecoration: 'none' }}>
-                              {evDe(p.id).map((ev) => <ArchivoItem key={ev.id} ev={ev} puedeQuitar={puedeAdjuntar} onQuitar={() => quitarEvidencia(r.id, ev.id)} />)}
+                              {evDe(p.id).map((ev) => <ArchivoItem key={ev.id} ev={ev} puedeQuitar={puedeQuitarEv} onQuitar={() => quitarEvidencia(r.id, ev.id)} />)}
                               {evDe(p.id).length === 0 && <p className="text-[11px] text-gray-400">{p.completado && r.estado !== 'borrador' ? 'Completada sin archivo' : 'Sin archivo'}</p>}
                               {puedeAdjuntar && (
                                 <label className={`inline-flex items-center gap-1 text-[11px] font-bold text-[#0F3470] bg-amber-400/20 hover:bg-amber-400/30 px-2 py-1 rounded-lg border border-amber-300 cursor-pointer ${subiendo === p.id ? 'opacity-60 pointer-events-none' : ''}`}>
@@ -272,7 +294,7 @@ export default function DetalleRequisicion({ id }: { id: string }) {
 
           <Bloque titulo="Evidencia general" meta={`${r.evidencias.length} ${r.evidencias.length === 1 ? 'archivo' : 'archivos'} en total`}>
             <div className="grid sm:grid-cols-2 gap-2">
-              {evGenerales.map((ev) => <ArchivoItem key={ev.id} ev={ev} puedeQuitar={puedeAdjuntar} onQuitar={() => quitarEvidencia(r.id, ev.id)} />)}
+              {evGenerales.map((ev) => <ArchivoItem key={ev.id} ev={ev} puedeQuitar={puedeQuitarEv} onQuitar={() => quitarEvidencia(r.id, ev.id)} />)}
               {evGenerales.length === 0 && <p className="text-xs text-gray-400">Sin archivos generales (los archivos de cada acción aparecen en la tabla del plan).</p>}
             </div>
             {puedeAdjuntar ? <p className="text-[11px] text-gray-400 mt-3">{TEXTO_FORMATOS}</p> : (esDueno || esAdmin) && ['pendiente', 'verificacion', 'cerrada'].includes(r.estado) && (

@@ -16,7 +16,7 @@ interface Fila {
   tecnicaEstadistica: string; causaRaiz: string; accionRealizar: string; observacionesDocente: string; definio: string; verifico: string;
   causaEliminada: boolean | null; obsEficacia: string | null; fechaCierre: Date | null; firmaRD: string | null; actualizada: Date;
   acciones: { id: string; accion: string; responsable: string; fechaProgramada: Date | null; evidencia: string; completado: boolean }[];
-  evidencias: { id: string; nombre: string; tamano: string; creada: Date; accionId: string | null; clave: string | null }[];
+  evidencias: { id: string; nombre: string; tamano: string; creada: Date; accionId: string | null; causaRaiz: boolean; clave: string | null }[];
   eventos: { id: string; fecha: Date; autor: string; tipo: string; comentario: string | null }[];
 }
 
@@ -28,7 +28,7 @@ export function serializar(r: Fila): Requisicion {
     requiereAC: r.requiereAC, requiereCorreccion: r.requiereCorreccion,
     tecnicaEstadistica: r.tecnicaEstadistica, causaRaiz: r.causaRaiz, accionRealizar: r.accionRealizar,
     planAccion: r.acciones.map((a) => ({ id: a.id, accion: a.accion, responsable: a.responsable, fechaProgramada: deFecha(a.fechaProgramada), evidencia: a.evidencia, completado: a.completado })),
-    evidencias: r.evidencias.map((e) => ({ id: e.id, nombre: e.nombre, tamano: e.tamano, fecha: deFecha(e.creada), accionId: e.accionId, disponible: !!e.clave, enLinea: !!e.clave && VISIBLE_EN_LINEA.includes(extension(e.nombre)) })),
+    evidencias: r.evidencias.map((e) => ({ id: e.id, nombre: e.nombre, tamano: e.tamano, fecha: deFecha(e.creada), accionId: e.accionId, causaRaiz: e.causaRaiz, disponible: !!e.clave, enLinea: !!e.clave && VISIBLE_EN_LINEA.includes(extension(e.nombre)) })),
     observacionesDocente: r.observacionesDocente, definio: r.definio, verifico: r.verifico,
     cierre: r.fechaCierre || r.causaEliminada !== null
       ? { causaEliminada: !!r.causaEliminada, observaciones: r.obsEficacia ?? '', fechaCierre: deFecha(r.fechaCierre), firmaRD: r.firmaRD ?? '' }

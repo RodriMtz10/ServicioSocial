@@ -19,11 +19,12 @@ const visible = (a: Actor): Prisma.RequisicionWhereInput =>
 
 /**
  * Guarda un archivo de evidencia. Reglas:
- *  - Docente: solo en SU requisición y solo mientras está «en proceso».
- *  - Administrador: en cualquier estado.
+ *  - Docente: solo en SU requisición y solo mientras está «en proceso». Las evidencias de la causa raíz (opcionales) también
+ *    se permiten mientras redacta o corrige la solicitud (borrador o devuelta).
+ *  - Administrador: en cualquier estado, incluso cerrada (un cierre no impide documentar con más evidencia; quitar sí queda bloqueado).
  *  - Nombre, tamaño real y contenido (firma del archivo) se validan aquí; el navegador solo es una comodidad.
  */
-export async function subirEvidencia(a: Actor, requisicionId: string, nombreOriginal: string, datos: Buffer, accionId?: string | null, ip?: string): Promise<Requisicion> {
+export async function subirEvidencia(a: Actor, requisicionId: string, nombreOriginal: string, datos: Buffer, accionId?: string | null, ip?: string, causaRaiz = false): Promise<Requisicion> {
   limitar(`subida:${a.id}`, 30, 60_000, 'Estás subiendo archivos demasiado rápido. Espera un momento.');
   const nombre = nombreOriginal.trim();
   const pn = problemaNombre(nombre);
@@ -35,12 +36,14 @@ export async function subirEvidencia(a: Actor, requisicionId: string, nombreOrig
 
   const base = await prisma.requisicion.findFirst({ where: { id: requisicionId, ...visible(a) }, include: incluir });
   if (!base) throw new ErrorHttp(404, 'Requisición no encontrada');
-  if (base.estado === 'cerrada') throw new ErrorHttp(409, 'La requisición está cerrada (solo lectura): no se pueden adjuntar evidencias. Si hace falta, el administrador debe reabrirla primero.');
+  if (base.estado === 'cerrada' && a.rol !== 'admin') throw new ErrorHttp(409, 'La requisición está cerrada (solo lectura): solo el administrador puede agregar evidencias.');
+  if (causaRaiz && accionId) throw new ErrorHttp(400, 'Una evidencia es de la causa raíz o de una acción del plan, no de ambas');
   if (a.rol !== 'admin') {
     if (base.solicitanteId !== a.id) throw new ErrorHttp(403, 'Solo el solicitante adjunta evidencias');
-    if (base.estado !== 'en_proceso') {
+    if (causaRaiz ? !['borrador', 'devuelta', 'en_proceso'].includes(base.estado) : base.estado !== 'en_proceso') {
       throw new ErrorHttp(409, base.estado === 'pendiente' ? 'Mientras está pendiente no se pueden adjuntar evidencias; espera a que el SGI la apruebe'
         : base.estado === 'verificacion' ? 'En verificación no se pueden adjuntar evidencias; regresa la requisición a «en proceso» si necesitas hacerlo'
+        : causaRaiz ? 'Las evidencias de la causa raíz se adjuntan mientras redactas la solicitud, la corriges o está en proceso'
         : 'Solo se adjuntan evidencias mientras la requisición está en proceso');
     }
   }
@@ -52,9 +55,9 @@ export async function subirEvidencia(a: Actor, requisicionId: string, nombreOrig
   try {
     await prisma.$transaction(async (tx) => {
       await tx.evidencia.create({
-        data: { requisicionId, accionId: accion?.id ?? null, nombre, tamano: tamanoTexto(datos.length), clave, mime: MIME_POR_EXT[ext] ?? 'application/octet-stream', bytes: datos.length, sha256, subidaPor: a.nombre },
+        data: { requisicionId, accionId: accion?.id ?? null, nombre, tamano: tamanoTexto(datos.length), clave, causaRaiz, mime: MIME_POR_EXT[ext] ?? 'application/octet-stream', bytes: datos.length, sha256, subidaPor: a.nombre },
       });
-      await tx.evento.create({ data: { requisicionId, usuarioId: a.id, autor: a.nombre, tipo: 'avance', comentario: `Evidencia adjuntada: ${nombre}${accion ? ` (acción: ${accion.accion.slice(0, 80)})` : ''}` } });
+      await tx.evento.create({ data: { requisicionId, usuarioId: a.id, autor: a.nombre, tipo: 'avance', comentario: `Evidencia ${causaRaiz ? 'de la causa raíz ' : ''}adjuntada: ${nombre}${accion ? ` (acción: ${accion.accion.slice(0, 80)})` : ''}` } });
     });
   } catch (e) {
     await borrarArchivo(clave); // no dejar archivos huérfanos si la base de datos falla

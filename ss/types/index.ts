@@ -25,6 +25,8 @@ export interface EvidenciaArchivo {
   tamano: string;
   fecha: string;
   accionId: string | null;
+  /** Evidencia (opcional) de la causa raíz identificada. */
+  causaRaiz: boolean;
   /** false en evidencias antiguas que solo guardaron el nombre (sin archivo). */
   disponible: boolean;
   /** Se puede mostrar dentro del navegador (imagen o PDF). */

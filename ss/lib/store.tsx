@@ -31,7 +31,7 @@ interface Ctx {
   cambiarEstado: (id: string, estado: 'en_proceso' | 'verificacion', comentario?: string) => Promise<Requisicion | null>;
   cerrar: (id: string, cierre: CierreInput) => Promise<Requisicion | null>;
   /** Sube el archivo real al servidor; `accionId` la vincula a una acción del plan. */
-  subirEvidencia: (id: string, archivo: File, accionId?: string) => Promise<Requisicion | null>;
+  subirEvidencia: (id: string, archivo: File, accionId?: string, causaRaiz?: boolean) => Promise<Requisicion | null>;
   quitarEvidencia: (id: string, evidenciaId: string) => Promise<Requisicion | null>;
   adminEditar: (id: string, input: AdminEditar) => Promise<Requisicion | null>;
   eliminar: (id: string) => Promise<boolean>;
@@ -106,7 +106,7 @@ export function RequisicionesProvider({ children }: { children: React.ReactNode 
     solicitarVerificacion: (id) => transicion(id, { accion: 'solicitar_verificacion' }),
     cambiarEstado: async (id, estado, comentario) => { const r = await transicion(id, { accion: 'cambiar_estado', estado, comentario: comentario || undefined }); if (r) avisos.ok('Estado actualizado.'); return r; },
     cerrar: (id, cierre) => transicion(id, { accion: 'cerrar', cierre }),
-    subirEvidencia: async (id, archivo, accionId) => { const r = await ejecutar(() => subirArchivo<Requisicion>(`/api/requisiciones/${id}/evidencias`, { archivo, accionId }, archivo.name)); if (r) avisos.ok(`Evidencia «${archivo.name}» adjuntada.`); return r; },
+    subirEvidencia: async (id, archivo, accionId, causaRaiz) => { const r = await ejecutar(() => subirArchivo<Requisicion>(`/api/requisiciones/${id}/evidencias`, { archivo, accionId, causaRaiz: causaRaiz ? '1' : undefined }, archivo.name)); if (r) avisos.ok(`Evidencia «${archivo.name}» adjuntada.`); return r; },
     quitarEvidencia: (id, evidenciaId) => transicion(id, { accion: 'quitar_evidencia', evidenciaId }),
     eliminar: async (id) => {
       try {

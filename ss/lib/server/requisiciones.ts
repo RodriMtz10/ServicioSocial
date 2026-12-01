@@ -250,9 +250,9 @@ export async function transicion(a: Actor, id: string, t: Transicion): Promise<R
       case 'quitar_evidencia': {
         exigir(esAdmin || esDueno, 'Solo el solicitante o el administrador quitan evidencias');
         exigir(estado !== 'cerrada', 'La requisición está cerrada (solo lectura): no se pueden quitar evidencias', 409);
-        if (!esAdmin) exigir(estado === 'en_proceso', 'Solo se quitan evidencias mientras la requisición está en proceso', 409);
         const ev = base.evidencias.find((x) => x.id === t.evidenciaId);
         if (!ev) throw new ErrorHttp(404, 'Evidencia no encontrada');
+        if (!esAdmin) exigir(ev.causaRaiz ? ['borrador', 'devuelta', 'en_proceso'].includes(estado) : estado === 'en_proceso', ev.causaRaiz ? 'Las evidencias de la causa raíz solo se quitan mientras redactas, corriges o la requisición está en proceso' : 'Solo se quitan evidencias mientras la requisición está en proceso', 409);
         const res = await tx.evidencia.deleteMany({ where: { id: t.evidenciaId, requisicionId: id } });
         if (res.count !== 1) throw new ErrorHttp(404, 'Evidencia no encontrada');
         archivosABorrar.push(ev.clave);

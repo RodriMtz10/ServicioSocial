@@ -66,7 +66,7 @@ export default function ImprimirPage() {
         <p className="font-bold pt-2 pb-0.5">ANÁLISIS DE DATOS:</p>
         <table className="w-full border-collapse table-fixed"><tbody>
           <tr><td className={td}><b>Técnica estadística utilizada:</b> {r.tecnicaEstadistica}</td></tr>
-          <tr><td className={td}><b>Causa raíz identificada (6)</b><p className="whitespace-pre-wrap min-h-[18px] mt-0.5">{r.causaRaiz}</p></td></tr>
+          <tr><td className={td}><b>Causa raíz identificada (6)</b><p className="whitespace-pre-wrap min-h-[18px] mt-0.5">{r.causaRaiz}</p>{r.evidencias.some((e) => e.causaRaiz) && <p className="mt-1 text-[10px]"><b>Evidencia adjunta:</b> {r.evidencias.filter((e) => e.causaRaiz).map((e) => e.nombre).join(', ')}</p>}</td></tr>
           <tr><td className={td}><b>Acción Correctiva o corrección a realizar: (7)</b><p className="whitespace-pre-wrap min-h-[18px] mt-0.5">{r.accionRealizar}</p></td></tr>
         </tbody></table>
 
