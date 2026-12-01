@@ -210,7 +210,17 @@ Se copian de `.env.example` a `.env`. **Nunca subas `.env` a git.**
 
 ## Despliegue en producción
 
-Hay un `Dockerfile` y `ss/docker-compose.prod.yml`. La guía completa (correo SMTP para el código de registro, HTTPS, cron, respaldos y lista de verificación) está en **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Para hacerlo **gratis** (Oracle Cloud + DuckDNS + Brevo) sigue **[docs/DESPLIEGUE-GRATIS.md](docs/DESPLIEGUE-GRATIS.md)**. Sin tarjeta ni datos personales (demostración): **[docs/DESPLIEGUE-RENDER.md](docs/DESPLIEGUE-RENDER.md)** (Render + Neon).
+Hay un `Dockerfile`, `ss/docker-compose.prod.yml` (servidor propio con Caddy y HTTPS) y `render.yaml` (Render). Dos caminos:
+
+**A) Servidor propio (recomendado para uso real).** Un Linux con Docker, 2 vCPU y 4 GB de RAM como mínimo, y un subdominio. En `ss/`: `cp .env.example .env`, llenar `DOMINIO`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, correo y `CRON_SECRET`, y ejecutar `docker compose -f docker-compose.prod.yml up -d --build`. Después crear el administrador con `npm run db:crear-admin` y cargar catálogos con `npm run db:catalogos-base`.
+
+**B) Demostración gratis sin tarjeta: Render + Neon + Brevo.**
+1. Neon: crear una base PostgreSQL y copiar la cadena de conexión *sin pooling*, terminada en `?sslmode=require`.
+2. Render: *New → Web Service*, repositorio de GitHub, runtime **Docker**, *Root Directory* `ss`, plan *Free*, *Health Check Path* `/api/salud`.
+3. Variables de entorno: `ALMACEN_TIPO=db` (guarda evidencias y fotos en la base), `DATABASE_URL`, `NEXTAUTH_URL` (la dirección pública exacta, con `https://`), `NEXTAUTH_SECRET`, `CRON_SECRET`, `REGISTRO_DOMINIOS`, `BREVO_API_KEY` y `SMTP_FROM`.
+4. Crear el administrador desde tu equipo apuntando `DATABASE_URL` a Neon (solo en esa terminal): `npm run db:crear-admin` y `npm run db:catalogos-base`.
+
+Limitaciones del plan gratis: la app se duerme tras 15 minutos sin visitas y el espacio de la base es pequeño. Verifica los límites vigentes en Render y Neon.
 
 ## Limitaciones conocidas
 

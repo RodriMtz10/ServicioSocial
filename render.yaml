@@ -1,5 +1,5 @@
 # Blueprint de Render (plan gratis). La base de datos va en Neon (gratis, sin tarjeta): copia su cadena de conexión en DATABASE_URL.
-# Guía paso a paso: docs/DESPLIEGUE-RENDER.md
+# Pasos: ver la sección «Despliegue» del README.
 services:
   - type: web
     name: acciones-correctivas-itm
