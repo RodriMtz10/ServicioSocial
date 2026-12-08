@@ -30,6 +30,17 @@ function Acceso() {
   const setError = (t: string) => { if (t) avisos.error(t); };
   const [aviso, setAviso] = useState('');
   const [cargando, setCargando] = useState(false);
+  // Bloqueo por intentos fallidos: 5 fallos → 1 minuto. `fallos` es solo un aviso en pantalla; el bloqueo real lo aplica el servidor.
+  const MAX_FALLOS = 5;
+  const [fallos, setFallos] = useState(0);
+  const [bloqueoHasta, setBloqueoHasta] = useState(0);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const segundosBloqueo = Math.max(0, Math.ceil((bloqueoHasta - ahora) / 1000));
+  useEffect(() => {
+    if (bloqueoHasta <= Date.now()) return;
+    const t = setInterval(() => { const n = Date.now(); setAhora(n); if (n >= bloqueoHasta) { setBloqueoHasta(0); setFallos(0); } }, 500);
+    return () => clearInterval(t);
+  }, [bloqueoHasta]);
   const [espera, setEspera] = useState(0);
   const codigoRef = useRef<HTMLInputElement>(null);
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -42,20 +53,36 @@ function Acceso() {
   }, [espera]);
   useEffect(() => { if (paso === 2) codigoRef.current?.focus(); }, [paso]);
 
+  /** Solo se acepta una ruta interna de la app: evita redirecciones abiertas (https://sitio-malo, //sitio-malo, javascript:). */
+  const destinoSeguro = (d: string | null) => {
+    const ok = !!d && /^\/(dashboard|imprimir)(\/|\?|#|$)/.test(d) && !d.includes('\\') && !/[\u0000-\u001f]/.test(d);
+    return ok ? d! : '/dashboard/tablero';
+  };
+
   const entrar = async (correo: string, password: string) => {
     const res = await signIn('credentials', { email: correo, password, redirect: false });
-    if (!res || res.error) return false;
+    if (!res || res.error) {
+      const m = /BLOQUEADA:(\d+)/.exec(res?.error ?? '');
+      if (m) { setBloqueoHasta(Date.now() + Number(m[1]) * 1000); setAhora(Date.now()); setFallos(0); return 'bloqueada' as const; }
+      return false;
+    }
     // Navegación completa para que el proxy y el layout lean la sesión nueva.
-    window.location.href = params.get('callbackUrl') || '/dashboard/tablero';
+    window.location.href = destinoSeguro(params.get('callbackUrl'));
     return true;
   };
 
   const iniciar = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(''); setCargando(true);
+    if (segundosBloqueo > 0) { setCargando(false); return; }
     const ok = await entrar(f.correo, f.password);
     setCargando(false);
-    if (!ok) setError('Correo o contraseña incorrectos.');
+    if (ok === 'bloqueada') { setError('Demasiados intentos fallidos. Por seguridad, espera 1 minuto para volver a intentarlo.'); return; }
+    if (!ok) {
+      const n = fallos + 1; setFallos(n);
+      const quedan = MAX_FALLOS - n;
+      setError(quedan > 0 ? `Correo o contraseña incorrectos. Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`} antes de un bloqueo de 1 minuto.` : 'Correo o contraseña incorrectos.');
+    }
   };
 
   const pedirCodigo = async (e?: React.FormEvent) => {
@@ -136,7 +163,12 @@ function Acceso() {
                 <PasswordInput id="password" required autoComplete="current-password" value={f.password} onChange={(e) => set('password', e.target.value)} placeholder="••••••••" claseInput={`${campo} border-gray-300`} />
               </div>
               <div className="text-right -mt-1"><button type="button" onClick={() => cambiar('recuperar')} className="text-xs font-semibold text-[#0F3470] hover:underline cursor-pointer">¿Olvidaste tu contraseña?</button></div>
-              <button type="submit" disabled={cargando} className={boton}><EtiquetaCarga cargando={cargando} enCurso="Entrando…">Iniciar sesión</EtiquetaCarga></button>
+              {segundosBloqueo > 0 ? (
+                <p role="alert" className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">Demasiados intentos fallidos. Podrás intentarlo de nuevo en {segundosBloqueo} s.</p>
+              ) : (
+                <p className="text-[11px] text-gray-500">Por seguridad, tras {MAX_FALLOS} intentos fallidos la cuenta se bloquea 1 minuto.</p>
+              )}
+              <button type="submit" disabled={cargando || segundosBloqueo > 0} className={boton}><EtiquetaCarga cargando={cargando} enCurso="Entrando…">{segundosBloqueo > 0 ? `Espera ${segundosBloqueo} s` : 'Iniciar sesión'}</EtiquetaCarga></button>
             </form>
           ) : modo === 'recuperar' ? (
             paso === 1 ? (

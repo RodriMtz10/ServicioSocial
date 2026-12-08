@@ -8,7 +8,7 @@ export const MIN_PASSWORD = 8;
 export const MAX_PASSWORD = 72;
 
 export const MAX_INTENTOS = 5;
-export const MINUTOS_BLOQUEO = 15;
+export const MINUTOS_BLOQUEO = 1;
 
 export const hashPassword = (password: string) => hash(password, COSTO);
 export const verificarPassword = (password: string, passwordHash: string) => compare(password, passwordHash);

@@ -13,3 +13,7 @@ npm-debug.log
 certs/
 *.pem
 *.key
+
+# Archivos de usuarios y respaldos: nunca al repositorio
+storage/
+respaldos/

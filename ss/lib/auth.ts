@@ -39,7 +39,8 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
         if (u.bloqueadoHasta && u.bloqueadoHasta > new Date()) {
-          return null;
+          // El cliente muestra la cuenta regresiva con este código (BLOQUEADA:<segundos>).
+          throw new Error(`BLOQUEADA:${Math.ceil((u.bloqueadoHasta.getTime() - Date.now()) / 1000)}`);
         }
 
         if (!(await verificarPassword(password, u.passwordHash))) {
@@ -49,7 +50,10 @@ export const authOptions: NextAuthOptions = {
             where: { id: u.id },
             data: { intentosFallidos: bloquear ? 0 : intentos, bloqueadoHasta: bloquear ? new Date(Date.now() + MINUTOS_BLOQUEO * 60_000) : null },
           });
-          if (bloquear) await auditar({ id: u.id, nombre: u.nombre, rol: u.rol }, 'login.cuenta_bloqueada', 'usuario', u.id, `Cuenta bloqueada ${MINUTOS_BLOQUEO} min por intentos fallidos`, ip);
+          if (bloquear) {
+            await auditar({ id: u.id, nombre: u.nombre, rol: u.rol }, 'login.cuenta_bloqueada', 'usuario', u.id, `Cuenta bloqueada ${MINUTOS_BLOQUEO} min por intentos fallidos`, ip);
+            throw new Error(`BLOQUEADA:${MINUTOS_BLOQUEO * 60}`);
+          }
           return null;
         }
 
