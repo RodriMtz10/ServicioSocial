@@ -1,5 +1,7 @@
 # Producción en un servidor con Docker:  cp .env.example .env  (llénalo)  →  docker compose -f docker-compose.prod.yml up -d --build
-# Incluye Caddy: obtiene el certificado HTTPS solo y envía x-forwarded-for / x-forwarded-proto a la app.
+# Incluye Caddy: HTTPS y envío de x-forwarded-for / x-forwarded-proto a la app.
+# PUERTOS: no usa 80/443 ni 3000/5432. HTTPS_PUERTO y HTTP_PUERTO se eligen en .env (por defecto 9443 y 9080); la base de datos
+# no se publica al exterior y la app solo escucha en 127.0.0.1:${APP_PUERTO}. NEXTAUTH_URL debe llevar el puerto (https://dominio:9443).
 services:
   db:
     image: postgres:16
@@ -28,7 +30,7 @@ services:
       RESPALDOS_DIR: /data/respaldos
       DATABASE_URL: postgresql://${POSTGRES_USER:-sgc}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sgc}?schema=public
     ports:
-      - "127.0.0.1:3000:3000"   # solo local: el acceso público es por Caddy (HTTPS)
+      - "127.0.0.1:${APP_PUERTO:-48210}:3000"   # solo local (pruebas desde el servidor); el acceso público es por Caddy. 3000 es el puerto interno del contenedor
     volumes:
       - evidencias:/data/evidencias
       - respaldos:/data/respaldos
@@ -38,12 +40,16 @@ services:
     restart: unless-stopped
     depends_on: [app]
     ports:
-      - "80:80"
-      - "443:443"
+      - "${HTTP_PUERTO:-9080}:${HTTP_PUERTO:-9080}"
+      - "${HTTPS_PUERTO:-9443}:${HTTPS_PUERTO:-9443}"
     environment:
       DOMINIO: ${DOMINIO:?Define DOMINIO en .env (ej. sgi-itm.duckdns.org)}
+      HTTP_PUERTO: ${HTTP_PUERTO:-9080}
+      HTTPS_PUERTO: ${HTTPS_PUERTO:-9443}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # CADDYFILE=Caddyfile.certificado usa el certificado del instituto (carpeta ./certs) en vez de pedirlo a Let's Encrypt.
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
       - caddy_data:/data
 
 volumes:

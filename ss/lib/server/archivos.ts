@@ -12,7 +12,7 @@ import { prisma } from '@/lib/prisma';
  *  - «db»: dentro de PostgreSQL (tabla «archivos»). Para hosting sin disco persistente (Render gratis); los respaldos de la base lo incluyen.
  */
 export const ALMACEN_TIPO: 'disco' | 'db' = process.env.ALMACEN_TIPO === 'db' ? 'db' : 'disco';
-export const ALMACEN_DIR = path.resolve(process.env.ALMACEN_DIR || path.join(process.cwd(), 'storage', 'evidencias'));
+export const ALMACEN_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.ALMACEN_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), 'storage', 'evidencias'));
 
 const CLAVE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -27,8 +27,8 @@ export async function guardarArchivo(datos: Buffer): Promise<{ clave: string; sh
   if (ALMACEN_TIPO === 'db') {
     await prisma.archivo.create({ data: { clave, datos: new Uint8Array(datos) } });
   } else {
-    await fs.mkdir(ALMACEN_DIR, { recursive: true });
-    await fs.writeFile(path.join(ALMACEN_DIR, validar(clave)), datos, { flag: 'wx', mode: 0o600 });
+    await fs.mkdir(/*turbopackIgnore: true*/ ALMACEN_DIR, { recursive: true });
+    await fs.writeFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ ALMACEN_DIR, validar(clave)), datos, { flag: 'wx', mode: 0o600 });
   }
   return { clave, sha256: createHash('sha256').update(datos).digest('hex') };
 }
@@ -40,7 +40,7 @@ export async function leerArchivo(clave: string): Promise<Buffer | null> {
       const a = await prisma.archivo.findUnique({ where: { clave } });
       return a ? Buffer.from(a.datos) : null;
     }
-    return await fs.readFile(path.join(ALMACEN_DIR, clave));
+    return await fs.readFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ ALMACEN_DIR, clave));
   } catch { return null; }
 }
 
@@ -50,6 +50,6 @@ export async function borrarArchivo(clave: string | null | undefined): Promise<v
   try {
     validar(clave);
     if (ALMACEN_TIPO === 'db') await prisma.archivo.deleteMany({ where: { clave } });
-    else await fs.unlink(path.join(ALMACEN_DIR, clave));
+    else await fs.unlink(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ ALMACEN_DIR, clave));
   } catch { /* ya no estaba */ }
 }

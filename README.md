@@ -212,7 +212,7 @@ Se copian de `.env.example` a `.env`. **Nunca subas `.env` a git.**
 
 Hay un `Dockerfile`, `ss/docker-compose.prod.yml` (servidor propio con Caddy y HTTPS) y `render.yaml` (Render). Dos caminos:
 
-**A) Servidor propio (recomendado para uso real).** Un Linux con Docker, 2 vCPU y 4 GB de RAM como mínimo, y un subdominio. En `ss/`: `cp .env.example .env`, llenar `DOMINIO`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, correo y `CRON_SECRET`, y ejecutar `docker compose -f docker-compose.prod.yml up -d --build`. Después crear el administrador con `npm run db:crear-admin` y cargar catálogos con `npm run db:catalogos-base`.
+**A) Servidor propio (recomendado para uso real).** Un Linux con Docker, 2 vCPU y 4 GB de RAM como mínimo, y un subdominio. En `ss/`: `cp .env.example .env`, llenar `DOMINIO`, `NEXTAUTH_URL` (con el puerto: `https://dominio:9443`), `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, correo y `CRON_SECRET`, y ejecutar `docker compose -f docker-compose.prod.yml up -d --build`. **Puertos:** no usa 80, 443, 3000 ni 5432; el acceso público es por `HTTPS_PUERTO` (9443 por defecto) y `HTTP_PUERTO` (9080), configurables en `.env`, y la base de datos no se publica. Con un certificado del instituto, pon `CADDYFILE=Caddyfile.certificado` y los archivos `fullchain.pem` y `privkey.pem` en `ss/certs/`; con certificado automático (Let's Encrypt) el firewall debe reenviar los puertos 80 y 443 de internet al servidor, porque la validación siempre llega ahí. Después crear el administrador con `npm run db:crear-admin` y cargar catálogos con `npm run db:catalogos-base`.
 
 **B) Demostración gratis sin tarjeta: Render + Neon + Brevo.**
 1. Neon: crear una base PostgreSQL y copiar la cadena de conexión *sin pooling*, terminada en `?sslmode=require`.

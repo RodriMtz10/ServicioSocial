@@ -8,3 +8,8 @@ storage
 respaldos
 generated
 npm-debug.log
+
+# Certificados y llaves privadas (nunca al repositorio)
+certs/
+*.pem
+*.key

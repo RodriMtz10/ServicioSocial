@@ -1,4 +1,12 @@
-{$DOMINIO} {
+# HTTPS en puertos no estándar (HTTPS_PUERTO / HTTP_PUERTO, por defecto 9443 y 9080).
+# Certificado automático (Let's Encrypt): la validación SIEMPRE llega a los puertos 80/443 de internet, así que sirve solo si el
+# firewall los reenvía al servidor. Si no es posible, usa Caddyfile.certificado con el certificado del instituto.
+{
+	http_port {$HTTP_PUERTO:9080}
+	https_port {$HTTPS_PUERTO:9443}
+}
+
+{$DOMINIO}:{$HTTPS_PUERTO:9443} {
 	encode gzip
 	reverse_proxy app:3000
 }

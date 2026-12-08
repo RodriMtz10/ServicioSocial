@@ -1,0 +1,13 @@
+# Igual que Caddyfile, pero con el certificado que entrega el instituto (no se pide nada a Let's Encrypt).
+# Pon los archivos en ss/certs/  →  fullchain.pem (certificado + cadena) y privkey.pem (llave privada). Nunca los subas a GitHub.
+# En .env:  CADDYFILE=Caddyfile.certificado
+{
+	http_port {$HTTP_PUERTO:9080}
+	https_port {$HTTPS_PUERTO:9443}
+}
+
+{$DOMINIO}:{$HTTPS_PUERTO:9443} {
+	tls /certs/fullchain.pem /certs/privkey.pem
+	encode gzip
+	reverse_proxy app:3000
+}
