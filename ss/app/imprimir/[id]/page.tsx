@@ -36,7 +36,7 @@ export default function ImprimirPage() {
       </div>
 
       <div className="bg-white text-black w-[210mm] min-h-[297mm] mx-auto p-[12mm] shadow-xl print:shadow-none print:w-auto print:min-h-0 text-[10.5pt] leading-snug">
-        <table className="w-full border-collapse table-fixed">
+        <table role="presentation" className="w-full border-collapse table-fixed">
           <tbody>
             <tr>
               <td className={`${td} w-[30%] !p-0 align-middle`}><img src="/logo-tecnm.png" alt="TecNM" className="h-[78px] w-auto -my-2" /></td>
@@ -45,33 +45,33 @@ export default function ImprimirPage() {
             </tr>
           </tbody>
         </table>
-        <table className="w-full border-collapse table-fixed"><tbody>
+        <table role="presentation" className="w-full border-collapse table-fixed"><tbody>
           <tr><td className={td}><b>Fecha (1):</b> {fmtFecha(r.fechaRegistro, { day: '2-digit', month: 'long', year: 'numeric' })}</td><td className={td}><b>Folio de Requisición: (2)</b> {r.folio}</td></tr>
           <tr><td className={td} colSpan={2}><b>Solicitante:</b> {r.solicitante} — {r.departamento}</td></tr>
         </tbody></table>
 
         <p className="font-bold pt-2 pb-0.5">SOLICITUD:</p>
-        <table className="w-full border-collapse table-fixed"><tbody>
+        <table role="presentation" className="w-full border-collapse table-fixed"><tbody>
           <tr><td className={td}><b>Descripción (4)</b><p className="whitespace-pre-wrap min-h-[18px] mt-0.5">{r.descripcion}</p></td></tr>
           <tr><td className={td}><b>Responsable de definir la(s) acción(es) correctiva y/o correcciones para eliminar la No Conformidad y/o SNC identificado:</b> {r.responsableDefinir}</td></tr>
           <tr><td className={td}><b>Responsable de verificar el cumplimiento de las acciones de mejora definidas en el plan:</b> {r.responsableVerificar}</td></tr>
         </tbody></table>
 
         <p className="font-bold pt-2 pb-0.5">REPORTE:</p>
-        <table className="w-full border-collapse table-fixed"><tbody><tr>
+        <table role="presentation" className="w-full border-collapse table-fixed"><tbody><tr>
           <td className={td}><b>Requiere Acción Correctiva (5)</b> Sí<Casilla on={r.requiereAC === true} /> No<Casilla on={r.requiereAC === false} /></td>
           <td className={td}><b>Requiere Corrección</b> Sí<Casilla on={r.requiereCorreccion === true} /> No<Casilla on={r.requiereCorreccion === false} /></td>
         </tr></tbody></table>
 
         <p className="font-bold pt-2 pb-0.5">ANÁLISIS DE DATOS:</p>
-        <table className="w-full border-collapse table-fixed"><tbody>
+        <table role="presentation" className="w-full border-collapse table-fixed"><tbody>
           <tr><td className={td}><b>Técnica estadística utilizada:</b> {r.tecnicaEstadistica}</td></tr>
           <tr><td className={td}><b>Causa raíz identificada (6)</b><p className="whitespace-pre-wrap min-h-[18px] mt-0.5">{r.causaRaiz}</p>{r.evidencias.some((e) => e.causaRaiz) && <p className="mt-1 text-[10px]"><b>Evidencia adjunta:</b> {r.evidencias.filter((e) => e.causaRaiz).map((e) => e.nombre).join(', ')}</p>}</td></tr>
           <tr><td className={td}><b>Acción Correctiva o corrección a realizar: (7)</b><p className="whitespace-pre-wrap min-h-[18px] mt-0.5">{r.accionRealizar}</p></td></tr>
         </tbody></table>
 
         <p className="font-bold pt-2 pb-0.5">PLAN:</p>
-        <table className="w-full border-collapse table-fixed">
+        <table role="presentation" className="w-full border-collapse table-fixed">
           <thead><tr>{['Acciones (8)', 'Responsable (9)', 'Fecha programada (10)', 'Evidencias (11)'].map((h) => <th key={h} className={`${td} bg-slate-100 text-center text-[9.5pt]`}>{h}</th>)}</tr></thead>
           <tbody>
             {r.planAccion.map((p) => (
@@ -81,12 +81,12 @@ export default function ImprimirPage() {
           </tbody>
         </table>
 
-        <table className="w-full border-collapse table-fixed"><tbody><tr>
+        <table role="presentation" className="w-full border-collapse table-fixed"><tbody><tr>
           <td className={td}><b>Se eliminó la causa raíz: (12)</b> Sí<Casilla on={r.cierre?.causaEliminada === true} /> No<Casilla on={r.cierre?.causaEliminada === false} /></td>
           <td className={td}><b>Observaciones: (13)</b> {r.cierre?.observaciones || r.observacionesDocente}</td>
         </tr></tbody></table>
 
-        <table className="w-full border-collapse table-fixed"><tbody><tr>
+        <table role="presentation" className="w-full border-collapse table-fixed"><tbody><tr>
           <td className={td}><b>Definió la AC o Corrección: (14)</b><div className="mt-5 border-t border-black pt-0.5 text-center">{r.definio}</div></td>
           <td className={td}><b>Verificó AC o Corrección (15)</b><div className="mt-5 border-t border-black pt-0.5 text-center">{r.verifico}</div></td>
           <td className={td}><b>Fecha de cierre: (16)</b> {r.cierre ? fmtFecha(r.cierre.fechaCierre) : ''}<br /><b>Nombre y Firma RD:</b><div className="mt-5 border-t border-black pt-0.5 text-center">{r.cierre?.firmaRD}</div></td>

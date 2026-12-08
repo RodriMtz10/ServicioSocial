@@ -46,7 +46,7 @@ function Toast({ aviso, onClose }: { aviso: Aviso; onClose: () => void }) {
     );
   }
   return (
-    <div className="anim-fade fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div role="presentation" className="anim-fade fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" aria-describedby="aviso-texto" className="anim-pop bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
         <div className="mx-auto w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-2xl font-extrabold" aria-hidden="true">!</div>
         <h3 id="aviso-titulo" className="text-sm font-bold text-slate-900 mt-3">Atención</h3>
