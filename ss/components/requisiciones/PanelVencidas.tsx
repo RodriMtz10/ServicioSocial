@@ -42,14 +42,14 @@ export default function PanelVencidas({ requisiciones, esAdmin }: { requisicione
     <section aria-label="Acciones vencidas" className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <Clock size={18} className="text-amber-700 shrink-0" aria-hidden="true" />
-        <h2 className="text-sm font-bold text-amber-900 flex-1">{lista.length} {lista.length === 1 ? 'acción vencida' : 'acciones vencidas'}</h2>
+        <h2 className="text-sm font-bold text-amber-800 flex-1">{lista.length} {lista.length === 1 ? 'acción vencida' : 'acciones vencidas'}</h2>
         {esAdmin && (
           <button onClick={enviar} disabled={enviando} className="flex items-center gap-1.5 px-3 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl cursor-pointer">
             <Mail size={13} /> {enviando ? 'Enviando…' : 'Enviar recordatorios por correo'}
           </button>
         )}
       </div>
-      <ul className="divide-y divide-amber-100 bg-white/70 rounded-xl">
+      <ul className="divide-y divide-amber-100 bg-white rounded-xl">
         {lista.slice(0, 8).map(({ r, p, dias }) => (
           <li key={p.id}>
             <Link href={`/dashboard/requisiciones/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5 hover:bg-amber-50 rounded-xl">
