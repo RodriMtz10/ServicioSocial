@@ -34,9 +34,16 @@ const remitente = () => process.env.SMTP_FROM || process.env.SMTP_USER || 'no-re
  * Envío por la API web de Brevo (HTTPS, puerto 443). Sirve donde el hosting bloquea los puertos SMTP (Render, Oracle, Railway…).
  * .env: BREVO_API_KEY (clave API de Brevo, empieza con «xkeysib-») y SMTP_FROM con un remitente verificado en Brevo.
  */
+/** «Nombre <correo@dominio>» → { name, email } sin expresiones regulares costosas. */
+function separarRemitente(texto: string): { name?: string; email: string } {
+  const i = texto.lastIndexOf('<'), j = texto.lastIndexOf('>');
+  if (i < 0 || j < i) return { email: texto.trim() };
+  const nombre = texto.slice(0, i).trim().replace(/^"|"$/g, '').trim();
+  return { name: nombre || undefined, email: texto.slice(i + 1, j).trim() };
+}
+
 async function enviarPorBrevo(m: Mensaje): Promise<void> {
-  const r = /^\s*(?:"?([^"<]*?)"?\s*)?<([^>]+)>\s*$/.exec(remitente());
-  const sender = r ? { name: r[1]?.trim() || undefined, email: r[2].trim() } : { email: remitente().trim() };
+  const sender = separarRemitente(remitente());
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY!, 'content-type': 'application/json', accept: 'application/json' },

@@ -14,10 +14,11 @@ export const uid = () => Math.random().toString(36).slice(2, 10);
 /** Hoy (AAAA-MM-DD) en la hora de México, igual que en el servidor. */
 export const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
-export function fmtFecha(iso?: string, opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' }) {
+const FORMATO_FECHA: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+export function fmtFecha(iso?: string, opts: Intl.DateTimeFormatOptions = FORMATO_FECHA) {
   if (!iso) return '—';
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
-  if (isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('es-MX', opts).replace('.', '');
 }
 

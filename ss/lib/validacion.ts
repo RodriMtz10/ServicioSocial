@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { DEPARTAMENTOS, PUESTOS } from '@/lib/institucional';
 import { problemaPassword } from '@/lib/security';
 
-const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (AAAA-MM-DD)').refine((s) => !isNaN(new Date(s + 'T00:00:00Z').getTime()), 'Fecha inválida');
+const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (AAAA-MM-DD)').refine((s) => !Number.isNaN(new Date(s + 'T00:00:00Z').getTime()), 'Fecha inválida');
 const texto = (max = 4000) => z.string().trim().max(max, `Máximo ${max} caracteres`);
 
 export const accionSchema = z.object({

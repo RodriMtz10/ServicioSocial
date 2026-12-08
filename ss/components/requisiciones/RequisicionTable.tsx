@@ -24,8 +24,8 @@ export default function RequisicionTable({ datos, mostrarSolicitante = true, exp
   const [anio, setAnio] = useState('todos');
   const [pag, setPag] = useState(1);
 
-  const deptos = useMemo(() => Array.from(new Set(datos.map((r) => r.departamento))).sort(), [datos]);
-  const anios = useMemo(() => Array.from(new Set(datos.map((r) => r.fechaRegistro.slice(0, 4)))).sort().reverse(), [datos]);
+  const deptos = useMemo(() => Array.from(new Set(datos.map((r) => r.departamento))).sort((a, b) => a.localeCompare(b, 'es')), [datos]);
+  const anios = useMemo(() => Array.from(new Set(datos.map((r) => r.fechaRegistro.slice(0, 4)))).sort((a, b) => b.localeCompare(a)), [datos]);
   const estados = useMemo(() => (Object.keys(ESTADOS) as EstadoRequisicion[]).filter((e) => datos.some((r) => r.estado === e)), [datos]);
 
   const filtradas = useMemo(() => {

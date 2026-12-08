@@ -101,7 +101,7 @@ function Perfil() {
             <Campo label="Rol"><input readOnly value={f.rol === 'admin' ? 'Administrador SGI' : 'Docente'} className={`${inputCls()} bg-gray-50 text-gray-500`} /></Campo>
           </div>
           <p className="text-[11px] text-gray-400">El correo y el rol solo los puede cambiar un administrador.</p>
-              <button disabled={enviando} className={boton}>{enviando ? <span className="inline-flex items-center gap-2"><Spinner />Guardando…</span> : 'Guardar mis datos'}</button>
+              <button type="submit" disabled={enviando} className={boton}>{enviando ? <span className="inline-flex items-center gap-2"><Spinner />Guardando…</span> : 'Guardar mis datos'}</button>
         </>
       )}
     </form>
@@ -135,7 +135,7 @@ function CambiarPassword() {
       <Campo label="Nueva contraseña" error={errores.nueva}><PasswordInput autoComplete="new-password" required maxLength={72} value={f.nueva} onChange={(e) => setF({ ...f, nueva: e.target.value })} claseInput={inputCls(errores.nueva)} /></Campo>
       <Campo label="Repite la nueva contraseña" error={errores.repetir}><PasswordInput autoComplete="new-password" required maxLength={72} value={f.repetir} onChange={(e) => setF({ ...f, repetir: e.target.value })} claseInput={inputCls(errores.repetir)} /></Campo>
       <RequisitosPassword password={f.nueva} repetir={f.repetir} />
-      <button disabled={enviando} className={boton}>{enviando ? <span className="inline-flex items-center gap-2"><Spinner />Guardando…</span> : 'Actualizar contraseña'}</button>
+      <button type="submit" disabled={enviando} className={boton}>{enviando ? <span className="inline-flex items-center gap-2"><Spinner />Guardando…</span> : 'Actualizar contraseña'}</button>
     </form>
   );
 }

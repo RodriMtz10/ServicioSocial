@@ -125,7 +125,7 @@ try {
   verifica(csv.status === 200 && csv.texto.includes('Fecha'), 'Se exporta la bitácora en CSV');
   verifica((await a.api('/api/recordatorios', 'POST')).status === 403, 'Un docente no puede disparar recordatorios (403)');
   verifica((await admin.api('/api/recordatorios')).status === 200, 'El administrador consulta las vencidas');
-  const mal401 = await fetch(`${BASE}/api/recordatorios`, { method: 'POST', headers: { Authorization: 'Bearer incorrecto-incorrecto-123' } });
+  const mal401 = await fetch(`${BASE}/api/recordatorios`, { method: 'POST', headers: { Authorization: 'Bearer ' + 'x'.repeat(32) } });
   verifica(mal401.status === 401, 'Un token de cron incorrecto se rechaza (401)', mal401.status);
 
   console.log('\nContraseñas y bloqueo');

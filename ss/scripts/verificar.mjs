@@ -50,7 +50,7 @@ if (env.BREVO_API_KEY) {
     if (!r.ok) throw new Error(`Brevo respondió ${r.status} (¿clave API incorrecta?)`);
     ok('API de Brevo: la clave es válida');
     if (env.SMTP_PROBAR_A) {
-      const m = /<([^>]+)>/.exec(env.SMTP_FROM || ''); const de = m ? m[1] : env.SMTP_FROM;
+      const desde = env.SMTP_FROM || ''; const a1 = desde.lastIndexOf('<'), a2 = desde.lastIndexOf('>'); const de = a1 >= 0 && a2 > a1 ? desde.slice(a1 + 1, a2) : desde;
       const e = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ sender: { email: de }, to: [{ email: env.SMTP_PROBAR_A }], subject: 'Prueba del sistema de acciones correctivas', textContent: 'Si lees esto, el correo funciona.' }), signal: AbortSignal.timeout(15000) });
       if (!e.ok) throw new Error(`Brevo respondió ${e.status}: ${(await e.text()).slice(0, 200)} ${e.status === 403 ? '(la clave API no tiene permiso para enviar correos: créala con acceso «Completo» o con el permiso transactional.email)' : '(¿remitente SMTP_FROM sin verificar?)'}`);
       ok(`Correo de prueba enviado a ${env.SMTP_PROBAR_A}`);

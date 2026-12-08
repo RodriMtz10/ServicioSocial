@@ -20,6 +20,7 @@ const sql = readFileSync(path.join(carpeta, 'base.sql'));
 if (sha(sql) !== man.baseSha256) throw new Error('base.sql no coincide con su huella: el respaldo está dañado. No se restauró nada.');
 const dirEv = path.join(carpeta, 'evidencias');
 for (const [f, h] of Object.entries(man.huellas)) {
+  if (path.basename(f) !== f) throw new Error(`Nombre de archivo no permitido en el manifiesto: ${f}. No se restauró nada.`); // evita rutas fuera de la carpeta
   if (!existsSync(path.join(dirEv, f)) || sha(readFileSync(path.join(dirEv, f))) !== h) throw new Error(`El archivo ${f} falta o está dañado en el respaldo. No se restauró nada.`);
 }
 
